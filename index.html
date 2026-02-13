@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Participant Locations (DC Area)</title>
+
+  <!-- Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- MarkerCluster -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+  />
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <style>
+    html, body { height: 100%; margin: 0; }
+    #map { height: 100%; width: 100%; }
+    .legend {
+      position: absolute;
+      z-index: 999;
+      right: 12px;
+      top: 12px;
+      background: white;
+      padding: 10px 12px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.25;
+      max-width: 260px;
+    }
+    .legend h3 {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+    }
+    .note {
+      color: #444;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="legend">
+    <h3>Participant locations (approx.)</h3>
+    <div>Each marker is a neighborhood centroid; marker size reflects number of responses.</div>
+    <div class="note">Counts are based on text entries. Compound entries may contribute to multiple areas.</div>
+  </div>
+
+  <script>
+    const points = [{"name": "Columbia Heights", "lat": 38.9287, "lon": -77.0327, "count": 21}, {"name": "Mount Pleasant", "lat": 38.9311, "lon": -77.0377, "count": 12}, {"name": "Adams Morgan", "lat": 38.9215, "lon": -77.0426, "count": 11}, {"name": "Shaw", "lat": 38.9129, "lon": -77.0222, "count": 7}, {"name": "Dupont Circle", "lat": 38.9097, "lon": -77.0431, "count": 6}, {"name": "NoMa", "lat": 38.9072, "lon": -77.002, "count": 5}, {"name": "Petworth", "lat": 38.9587, "lon": -77.0276, "count": 5}, {"name": "Waterfront (SW)", "lat": 38.8765, "lon": -77.0177, "count": 4}, {"name": "Logan Circle", "lat": 38.9099, "lon": -77.0317, "count": 4}, {"name": "Eckington", "lat": 38.9162, "lon": -77.0046, "count": 4}, {"name": "U Street Corridor", "lat": 38.9169, "lon": -77.0296, "count": 4}, {"name": "Capitol Hill", "lat": 38.8899, "lon": -76.998, "count": 3}, {"name": "Brightwood Park", "lat": 38.9562, "lon": -77.0277, "count": 2}, {"name": "Anacostia", "lat": 38.8623, "lon": -76.9956, "count": 2}, {"name": "Arlington, VA", "lat": 38.8816, "lon": -77.091, "count": 2}, {"name": "Park View", "lat": 38.9336, "lon": -77.0347, "count": 2}, {"name": "Trinidad", "lat": 38.906, "lon": -76.9906, "count": 2}, {"name": "Takoma Park, MD", "lat": 38.9779, "lon": -77.0075, "count": 2}, {"name": "Hyattsville, MD", "lat": 38.9559, "lon": -76.9455, "count": 2}, {"name": "College Park, MD", "lat": 38.9807, "lon": -76.9369, "count": 1}, {"name": "Riverdale Park, MD", "lat": 38.9609, "lon": -76.9316, "count": 1}, {"name": "Near Northeast", "lat": 38.9006, "lon": -76.9958, "count": 1}, {"name": "Georgetown", "lat": 38.9076, "lon": -77.0723, "count": 1}, {"name": "Hillcrest (DC)", "lat": 38.8487, "lon": -76.9692, "count": 1}, {"name": "Bethesda, MD", "lat": 38.9847, "lon": -77.0947, "count": 1}, {"name": "Del Ray (Alexandria), VA", "lat": 38.827, "lon": -77.0589, "count": 1}, {"name": "Mount Vernon, VA", "lat": 38.7073, "lon": -77.0867, "count": 1}, {"name": "Chinatown", "lat": 38.8983, "lon": -77.0219, "count": 1}, {"name": "Chevy Chase", "lat": 38.9643, "lon": -77.0661, "count": 1}, {"name": "Woodridge", "lat": 38.9398, "lon": -76.9704, "count": 1}, {"name": "Pentagon City, VA", "lat": 38.8626, "lon": -77.0599, "count": 1}, {"name": "Ward 7 (DC)", "lat": 38.8721, "lon": -76.9396, "count": 1}, {"name": "Congress Heights", "lat": 38.8457, "lon": -76.9872, "count": 1}, {"name": "Greenbelt, MD", "lat": 39.0046, "lon": -76.8755, "count": 1}, {"name": "Hillcrest Heights, MD", "lat": 38.8329, "lon": -76.9597, "count": 1}, {"name": "Waldorf, MD", "lat": 38.6246, "lon": -76.9391, "count": 1}, {"name": "16th Street Heights", "lat": 38.957, "lon": -77.0366, "count": 1}, {"name": "Alexandria, VA", "lat": 38.8048, "lon": -77.0469, "count": 1}, {"name": "Ward 4 (DC)", "lat": 38.95, "lon": -77.025, "count": 1}, {"name": "Lanier Heights", "lat": 38.9239, "lon": -77.0456, "count": 1}, {"name": "Takoma (DC)", "lat": 38.975, "lon": -77.0125, "count": 1}, {"name": "Woodley Park", "lat": 38.924, "lon": -77.0575, "count": 1}, {"name": "Rosslyn, VA", "lat": 38.8951, "lon": -77.072, "count": 1}, {"name": "Gaithersburg, MD", "lat": 39.1434, "lon": -77.2014, "count": 1}, {"name": "L'Enfant Plaza", "lat": 38.8841, "lon": -77.0219, "count": 1}, {"name": "Union Market", "lat": 38.9075, "lon": -76.9969, "count": 1}, {"name": "Penn Quarter", "lat": 38.8951, "lon": -77.022, "count": 1}];
+
+    const map = L.map('map', {
+      center: [38.9072, -77.0369],
+      zoom: 12
+    });
+
+    // OpenStreetMap tiles (Google/Mapbox-like interaction)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const cluster = L.markerClusterGroup();
+
+    function radiusFromCount(count) {
+      // 6..22 px roughly, based on count
+      const minR = 6;
+      const maxR = 22;
+      const maxCount = 21;
+      const t = Math.sqrt(count / maxCount);
+      return minR + (maxR - minR) * t;
+    }
+
+    points.forEach(p => {
+      const r = radiusFromCount(p.count);
+
+      const marker = L.circleMarker([p.lat, p.lon], {
+        radius: r,
+        weight: 2,
+        fillOpacity: 0.35
+      });
+
+      const label = `<strong>${p.name}</strong><br/>Responses: ${p.count}`;
+      marker.bindPopup(label);
+
+      cluster.addLayer(marker);
+    });
+
+    map.addLayer(cluster);
+
+    // Fit bounds
+    const latlngs = points.map(p => [p.lat, p.lon]);
+    if (latlngs.length > 0) {
+      const bounds = L.latLngBounds(latlngs);
+      map.fitBounds(bounds.pad(0.15));
+    }
+  </script>
+</body>
+</html>
